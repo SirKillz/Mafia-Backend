@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, BigInteger, String, DateTime, ForeignKey, Boolean
 from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import mapped_column, Mapped, relationship
 
 Base = declarative_base()
 
@@ -30,6 +31,9 @@ class Game(Base):
     day_count = Column(Integer)
     night_count = Column(Integer)
 
+    # Game Participant Relationship bi-directional
+    game_participants: Mapped[list["GameParticipant"]] = relationship("GameParticipant", back_populates="game")
+
 class GameParticipant(Base):
     __tablename__ = "game_participants"
     game_id = Column(BigInteger, ForeignKey("games.game_id"), primary_key=True)
@@ -45,3 +49,9 @@ class GameParticipant(Base):
     medic_save_opportunities = Column(Integer)
     successful_assassin_shots = Column(Integer)
     assassin_shot_attempts = Column(Integer)
+
+    # Game Relationship bi-directional
+    game: Mapped["Game"] = relationship("Game", back_populates="game_participants")
+
+    # Player Relationship
+    player: Mapped["Player"] = relationship()
